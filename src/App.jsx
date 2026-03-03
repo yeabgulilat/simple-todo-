@@ -1,25 +1,36 @@
 import { useState } from "react";
+import { useImmer } from "use-immer";
 import Task from "./taskList";
 
 export default function InputField() {
   const [tasks, setTasks] = useState("");
-  const [todos, setTodos] = useState([]);
+  const [todos, setTodos] = useImmer([]);
 
   function handleSubmit(e) {
     e.preventDefault();
     if (tasks.trim() === "") return;
-    setTodos([...todos, { id: Date.now(), text: tasks, done: false }]);
+    setTodos((draft) => {
+      draft.push({ id: Date.now(), text: tasks, done: false });
+    });
+    // setTodos([...todos, { id: Date.now(), text: tasks, done: false }]);
     setTasks("");
   }
 
   function handleDeleteBtn(todoId) {
-    setTodos(todos.filter((todo) => todo.id !== todoId));
+    setTodos((draft) => {
+      const itemTodoDelet = draft.findIndex((i) => i.id === todoId);
+      draft.splice(itemTodoDelet, 1);
+    });
+    // setTodos(todos.filter((todo) => todo.id !== todoId));
   }
 
   function handleChange(nextTodo) {
-    setTodos((prevTodos) =>
-      prevTodos.map((todo) => (todo.id === nextTodo.id ? nextTodo : todo)),
-    );
+    setTodos((draft) => {
+      const thing = draft.find((a) => a.id === nextTodo.id);
+      thing.text = nextTodo.text;
+      thing.done = nextTodo.done;
+    });
+    // setTodos(todos.map((todo) => (todo.id === nextTodo.id ? nextTodo : todo)));
   }
 
   return (
