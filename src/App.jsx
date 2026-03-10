@@ -1,25 +1,33 @@
-import { useState } from "react";
+import { useState, useReducer } from "react";
 import Task from "./taskList";
 
 export default function InputField() {
   const [tasks, setTasks] = useState("");
-  const [todos, setTodos] = useState([]);
+  const [todos, dispatch] = useReducer(HandleEvents, []);
 
   function handleSubmit(e) {
     e.preventDefault();
     if (tasks.trim() === "") return;
-    setTodos([...todos, { id: Date.now(), text: tasks, done: false }]);
+    dispatch({
+      type: "submitted",
+      id: Date.now(),
+      text: tasks,
+    });
     setTasks("");
   }
 
   function handleDeleteBtn(todoId) {
-    setTodos(todos.filter((todo) => todo.id !== todoId));
+    dispatch({
+      type: "deleted",
+      todoId: todoId,
+    });
   }
 
   function handleChange(nextTodo) {
-    setTodos((prevTodos) =>
-      prevTodos.map((todo) => (todo.id === nextTodo.id ? nextTodo : todo)),
-    );
+    dispatch({
+      type: "changes",
+      nextTodo,
+    });
   }
 
   return (
@@ -51,4 +59,22 @@ export default function InputField() {
       </ul>
     </>
   );
+}
+/*----------------Reducer Function -------------------------*/
+function HandleEvents(todos, action) {
+  switch (action.type) {
+    case "submitted": {
+      return [...todos, { id: action.id, text: action.text, done: false }];
+    }
+    case "deleted": {
+      return todos.filter((todo) => todo.id !== action.todoId);
+    }
+    case "changes": {
+      return todos.map((todo) =>
+        todo.id === action.nextTodo.id ? action.nextTodo : todo,
+      );
+    }
+    default:
+      throw new Error("something wrong");
+  }
 }
